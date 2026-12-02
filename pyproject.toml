@@ -21,5 +21,5 @@ sphinxcontrib-httpdomain = "*"
 sphinx_rtd_theme = "*"
 
 [build-system]
-requires = ["poetry-core"]
+requires = ["poetry-core==2.5.0"]
 build-backend = "poetry.core.masonry.api"

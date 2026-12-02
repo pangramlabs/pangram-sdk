@@ -1,2 +1,2 @@
-sphinxcontrib-httpdomain
-sphinx-rtd-theme
+sphinxcontrib-httpdomain==2.2.1
+sphinx-rtd-theme==3.1.0
