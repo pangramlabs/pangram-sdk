@@ -38,6 +38,7 @@ DEFAULT_BULK_TIMEOUT_SECONDS = 3600
 DEFAULT_POLL_INTERVAL_SECONDS = 0.5
 MIN_POLL_INTERVAL_SECONDS = 0.1
 HTTP_REQUEST_TIMEOUT_SECONDS = 10
+DEFAULT_PLAGIARISM_TIMEOUT_SECONDS = 90
 MAX_BULK_PAGE_LIMIT = 1000
 MAX_IDEMPOTENCY_KEY_LENGTH = 255
 MODEL_SELECTION_DEPRECATION_MESSAGE = (
@@ -1024,12 +1025,20 @@ class PangramText(MediaMethods):
                 poll_interval=poll_interval,
             )
 
-    def check_plagiarism(self, text: str) -> Dict[str, object]:
+    def check_plagiarism(
+        self,
+        text: str,
+        *,
+        timeout: float = DEFAULT_PLAGIARISM_TIMEOUT_SECONDS,
+    ) -> Dict[str, object]:
         """
         Check text for potential plagiarism by comparing it against a vast database of online content.
 
         :param text: The text to check for plagiarism.
         :type text: str
+        :param timeout: HTTP timeout in seconds for the plagiarism request.
+                        Defaults to 90.
+        :type timeout: float
         :return: A dictionary containing the plagiarism check results, including:
 
                 - text (str): The input text.
@@ -1039,8 +1048,10 @@ class PangramText(MediaMethods):
                 - plagiarized_sentences (List): List of sentences detected as plagiarized
                 - percent_plagiarized (float): Percentage of text detected as plagiarized
         :rtype: Dict
-        :raises ValueError: If the API returns an error or if the response is invalid
+        :raises ValueError: If timeout is not a positive finite number, if the API
+                            returns an error, or if the response is invalid
         """
+        timeout = _positive_timeout(timeout)
         headers = {
             'Content-Type': 'application/json',
             'x-api-key': self.api_key,
@@ -1054,7 +1065,7 @@ class PangramText(MediaMethods):
             PLAGIARISM_API_ENDPOINT,
             json=input_json,
             headers=headers,
-            timeout=90,
+            timeout=timeout,
         )
         response_json = self._parse_response_json(response)
         if not isinstance(response_json, dict):
