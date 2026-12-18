@@ -17,7 +17,7 @@ jobs:
       run: >-
         python3 -m
         pip install
-        build
+        "build==1.6.1"
         --user
     - name: Build a binary wheel and a source tarball
       run: python3 -m build
