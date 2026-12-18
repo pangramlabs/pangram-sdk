@@ -1171,6 +1171,37 @@ class TestFileUpload(unittest.TestCase):
                     pangram_client.predict_file(file_path)
 
 class TestPlagiarism(unittest.TestCase):
+    def test_check_plagiarism_uses_the_default_timeout(self):
+        pangram_client = Pangram(api_key="test-key")
+        with patch(
+            "pangram.text_classifier.requests.post",
+            return_value=MockResponse(json_data={"plagiarism_detected": False}),
+        ) as mock_post:
+            pangram_client.check_plagiarism("hello!")
+
+        self.assertEqual(mock_post.call_args.kwargs["timeout"], 90)
+
+    def test_check_plagiarism_passes_a_custom_timeout(self):
+        pangram_client = Pangram(api_key="test-key")
+        with patch(
+            "pangram.text_classifier.requests.post",
+            return_value=MockResponse(json_data={"plagiarism_detected": False}),
+        ) as mock_post:
+            pangram_client.check_plagiarism("hello!", timeout=15)
+
+        self.assertEqual(mock_post.call_args.kwargs["timeout"], 15)
+
+    def test_check_plagiarism_rejects_a_non_positive_timeout(self):
+        pangram_client = Pangram(api_key="test-key")
+        with patch("pangram.text_classifier.requests.post") as mock_post:
+            with self.assertRaisesRegex(
+                ValueError,
+                "timeout must be a finite number greater than zero",
+            ):
+                pangram_client.check_plagiarism("hello!", timeout=0)
+
+        mock_post.assert_not_called()
+
     @unittest.skipUnless(os.getenv('PANGRAM_API_KEY'), "requires PANGRAM_API_KEY")
     def test_plagiarism(self):
         text = "hello!"
